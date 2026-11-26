@@ -1,6 +1,6 @@
-import { Truck, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePlacesWidget } from "react-google-autocomplete";
+import { Truck, Store, Loader2 } from "lucide-react";
 
 export function InputGoogleMaps({ calle, handleChange, handleLlenarDireccion }) {
   const { ref: buscadorRef } = usePlacesWidget({
@@ -21,7 +21,7 @@ export function InputGoogleMaps({ calle, handleChange, handleLlenarDireccion }) 
   );
 }
 
-export default function FormsPagoEnvio({ formData, handleChange, handleLlenarDireccion, handleFinalizarCompra, total }) {
+export default function FormsPagoEnvio({ formData, handleChange, handleLlenarDireccion, handleFinalizarCompra, total, loading }) {
   return (
     <div className="rounded-2xl border border-emerald-800/40 bg-[#131f17]/85 p-6 shadow-xl backdrop-blur-md animate-in fade-in slide-in-from-top-4 duration-300">
       <h2 className="font-serif text-lg font-bold text-white mb-4 flex items-center gap-2">
@@ -105,11 +105,40 @@ export default function FormsPagoEnvio({ formData, handleChange, handleLlenarDir
               </div>
             </div>
           )}
+
+          {formData.medioPago === 'mercadopago' && (
+            <div className="p-4 rounded-xl bg-sky-950/40 border border-sky-800/40 text-xs text-sky-200 space-y-1">
+              <p>🚀 <strong>Mercado Pago:</strong></p>
+              <p>Al confirmar el pedido, te enviaremos el link de pago directamente por WhatsApp para que abones con tarjeta o dinero en cuenta.</p>
+            </div>
+          )}
         </div>
 
-        <Button type="submit" className="w-full h-12 rounded-xl bg-emerald-800 text-white hover:bg-emerald-900 text-sm font-medium mt-6 cursor-pointer border border-emerald-700/50">
-          Confirmar y Pagar ${total.toLocaleString()}
-        </Button>
+        <Button 
+            type="submit" 
+            disabled={loading}
+            className="relative overflow-hidden w-full h-12 rounded-xl bg-emerald-900/90 text-white hover:bg-emerald-800 disabled:cursor-not-allowed text-sm font-medium mt-6 cursor-pointer border border-emerald-700/50 transition-colors"
+          >
+            {/* Barra de progreso animada tipo Mercado Pago */}
+            {loading && (
+              <div
+                className="absolute inset-y-0 left-0 bg-emerald-500/40"
+                style={{ animation: "llenarBarra 3.5s cubic-bezier(0.22, 1, 0.36, 1) forwards" }}
+              />
+            )}
+
+            {/* Contenido por encima de la barra (z-10) */}
+            <span className="relative z-10 flex items-center justify-center gap-2">
+              {loading ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin text-emerald-300" />
+                  Procesando pedido...
+                </>
+              ) : (
+                `Confirmar y Pagar $${total.toLocaleString("es-AR")}`
+              )}
+            </span>
+          </Button>
       </form>
     </div>
   );

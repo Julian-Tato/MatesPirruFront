@@ -134,3 +134,9 @@
         @apply bg-emerald-700 text-white;
     }
 }
+
+@keyframes llenarBarra {
+  0% { width: 0%; }
+  40% { width: 65%; }
+  100% { width: 92%; }
+}

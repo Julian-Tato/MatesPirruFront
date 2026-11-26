@@ -18,6 +18,7 @@ export default function CarritoPage() {
     compraFinalizada,
     toastMessage,
     total,
+    loading,
     handleChange,
     handleContinuarAlEnvio,
     handleFinalizarCompra,
@@ -69,7 +70,7 @@ export default function CarritoPage() {
             formData={formData} 
             handleChange={handleChange} 
             handleContinuarAlEnvio={handleContinuarAlEnvio} 
-            pasoEnvioHabilitado={pasoEnvioHabilitado} 
+            pasoEnvioHabilitado={pasoEnvioHabilitado}
           />
           
           {pasoEnvioHabilitado && (
@@ -79,6 +80,7 @@ export default function CarritoPage() {
               handleLlenarDireccion={handleLlenarDireccion} 
               handleFinalizarCompra={handleFinalizarCompra} 
               total={total} 
+              loading={loading} 
             />
           )}
         </div>
