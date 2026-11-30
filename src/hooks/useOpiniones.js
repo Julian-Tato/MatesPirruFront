@@ -33,7 +33,7 @@ export function useOpiniones() {
       nombre,
       rating: Number(rating),
       comentario,
-      fecha: "Reciente",
+      fecha: new Date().toISOString(),
       imagen: imagen || null
     };
 

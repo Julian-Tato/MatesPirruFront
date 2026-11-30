@@ -28,7 +28,10 @@ export default function CatalogoPage({ esAdmin = false }) {
   };
 
   return (
-    <div className="w-full min-h-screen bg-[#f9f8f4] pb-12">
+    <div className="w-full min-h-screen bg-[#ebe6da] pb-12" style={{
+    backgroundImage: "radial-gradient(rgba(15, 23, 17, 0.08) 1px, transparent 1px)",
+    backgroundSize: "24px 24px",
+  }}>
       {/* Podemos usar productos.length temporalmente o traer el totalItems del hook después */}
       <PageHeader cantidad={productos.length} /> 
       

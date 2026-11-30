@@ -10,7 +10,7 @@ export default function PantallaExito({ formData, navigate }) {
     `💳 *Pago:* ${formData.medioPago}\n\n` +
     `¡Quería coordinar los detalles!`
   );
-  const linkWhatsApp = `https://wa.me/${1171514712}?text=${mensajeWpp}`;
+  const linkWhatsApp = `https://wa.me/${5491171514712}?text=${mensajeWpp}`;
 
   return (
     <div className="mx-auto max-w-xl px-6 py-20 text-center text-white">

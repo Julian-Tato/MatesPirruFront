@@ -1,5 +1,6 @@
 import { X, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { formatearTiempoRelativo } from "@/lib/utils";
 
 export default function OpinionModal({ opinion, onClose }) {
   if (!opinion) return null;
@@ -16,7 +17,9 @@ export default function OpinionModal({ opinion, onClose }) {
 
         <div className="flex items-center justify-between pr-8">
           <h3 className="font-serif text-xl font-bold text-neutral-900">{opinion.nombre}</h3>
-          <span className="text-xs text-neutral-400">{opinion.fecha}</span>
+          <span className="text-xs text-neutral-400">
+            {formatearTiempoRelativo(opinion.fecha)}
+          </span>
         </div>
 
         <div className="mt-2 flex items-center gap-1">

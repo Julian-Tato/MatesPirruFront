@@ -45,6 +45,29 @@ export function useCheckout() {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+
+    // Si elige efectivo, forzamos "Punto de retiro" automáticamente
+    if (name === "medioPago" && value === "efectivo") {
+      setFormData((prev) => ({
+        ...prev,
+        medioPago: value,
+        metodoEntrega: "retiro"
+      }));
+      mostrarAlerta("El pago en efectivo es solo en Punto de Retiro. Lo seleccionamos por vos.");
+      return;
+    }
+
+    // Si tiene efectivo y vuelve a elegir "Envío coordinado", lo pasamos a transferencia y avisamos
+    if (name === "metodoEntrega" && value === "correo" && formData.medioPago === "efectivo") {
+      setFormData((prev) => ({
+        ...prev,
+        metodoEntrega: value,
+        medioPago: "transferencia"
+      }));
+      mostrarAlerta("Para Envío Coordinado el pago debe ser por Transferencia o Mercado Pago.");
+      return;
+    }
+
     setFormData((prev) => ({
       ...prev,
       [name]: value

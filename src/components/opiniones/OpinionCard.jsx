@@ -1,4 +1,5 @@
 import { Star, Camera } from "lucide-react";
+import { formatearTiempoRelativo } from "@/lib/utils";
 
 export default function OpinionCard({ opinion, onClick }) {
   return (
@@ -8,7 +9,9 @@ export default function OpinionCard({ opinion, onClick }) {
     >
       <div className="flex items-center justify-between mb-2">
         <h3 className="font-serif text-base font-bold text-white">{opinion.nombre}</h3>
-        <span className="text-xs text-emerald-400/80">{opinion.fecha || "Reciente"}</span>
+        <span className="text-xs text-emerald-400/80">
+          {formatearTiempoRelativo(opinion.fecha)}
+        </span>
       </div>
 
       {/* Estrellas */}
