@@ -88,61 +88,44 @@ export default function ProductFormModal({ isOpen, onClose, producto, categorias
       const url = esEdicion
         ? `https://localhost:7045/api/productos/${producto.id}`
         : "https://localhost:7045/api/productos";
-      
+
       const token = localStorage.getItem("token");
-      let response;
+
+      // Ahora TANTO crear como editar usan FormData
+      const formData = new FormData();
+      formData.append("Nombre", form.nombre);
+      formData.append("Descripcion", form.descripcion);
+      formData.append("Precio", form.precio);
+      formData.append("Stock", form.stock);
+      formData.append("IdCategoria", form.idCategoria);
+      formData.append("Modelo", form.modelo);
+      formData.append("Material", form.material);
+      formData.append("Activo", "true");
 
       if (esEdicion) {
-        // Si es edición, mantenemos JSON (ya que el PUT usa [FromBody] en tu backend)
-        const payload = {
-          id: producto.id,
-          nombre: form.nombre,
-          descripcion: form.descripcion,
-          precio: Number(form.precio),
-          stock: Number(form.stock),
-          idCategoria: Number(form.idCategoria),
-          modelo: form.modelo,
-          material: form.material,
-          activo: true,
-          imagenes: images.map(img => ({ url: img.url }))
-        };
+        // 1. Mandamos las URLs viejas que el usuario decidió conservar (nunca Base64)
+        images
+          .filter((img) => !img.file && img.url && !img.url.startsWith("data:"))
+          .forEach((img) => formData.append("imagenesExistentes", img.url));
 
-        response = await fetch(url, {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${token}`
-          },
-          body: JSON.stringify(payload)
-        });
+        // 2. Mandamos todos los archivos nuevos para que el back los suba a Firebase
+        images
+          .filter((img) => img.file)
+          .forEach((img) => formData.append("nuevasImagenes", img.file));
       } else {
-        // Si es creación (POST), usamos FormData porque el backend espera multipart/form-data
-        const formData = new FormData();
-        formData.append("Nombre", form.nombre);
-        formData.append("Descripcion", form.descripcion);
-        formData.append("Precio", form.precio);
-        formData.append("Stock", form.stock);
-        formData.append("IdCategoria", form.idCategoria);
-        formData.append("Modelo", form.modelo);
-        formData.append("Material", form.material);
-        formData.append("Activo", "true");
-
-        // Buscamos si el usuario adjuntó un archivo físico para enviarlo como 'imagen'
-        const imagenConArchivo = images.find(img => img.file);
-        if (imagenConArchivo && imagenConArchivo.file) {
-          formData.append("imagen", imagenConArchivo.file);
-        }
-
-        response = await fetch(url, {
-          method: "POST",
-          headers: {
-            "Authorization": `Bearer ${token}`
-            // NOTA: No definimos "Content-Type" aquí. El navegador lo asigna 
-            // automáticamente como multipart/form-data con su respectivo boundary.
-          },
-          body: formData
-        });
+        // Al crear, mandamos todos los archivos seleccionados
+        images
+          .filter((img) => img.file)
+          .forEach((img) => formData.append("imagenes", img.file));
       }
+
+      const response = await fetch(url, {
+        method: esEdicion ? "PUT" : "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+      });
 
       if (!response.ok) throw new Error("El backend rechazó la petición.");
 

@@ -5,13 +5,12 @@ export function useProductos() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Nuevo estado para guardar los objetos completos de la base de datos { id, nombre }
   const [categoriasBase, setCategoriasBase] = useState([]);
 
   // Estados de filtros
   const [categoriaActiva, setCategoriaActiva] = useState("Todos");
   const [busqueda, setBusqueda] = useState("");
-  const [busquedaDebounced, setBusquedaDebounced] = useState(""); // <-- NUEVO ESTADO
+  const [busquedaDebounced, setBusquedaDebounced] = useState("");
   const [orden, setOrden] = useState("relevancia");
 
   // Estados de paginación
@@ -22,13 +21,11 @@ export function useProductos() {
   useEffect(() => {
     const timer = setTimeout(() => {
       setBusquedaDebounced(busqueda);
-    }, 500); 
-
-    // Si el usuario teclea otra letra antes de los 500ms, borramos el timer anterior
-    return () => clearTimeout(timer); 
+    }, 500);
+    return () => clearTimeout(timer);
   }, [busqueda]);
 
-  // 1. Efecto de inicialización: Traemos las categorías reales
+  // 1. Traemos las categorías reales una sola vez
   useEffect(() => {
     fetch("https://localhost:7045/api/categorias")
       .then((res) => res.json())
@@ -36,64 +33,67 @@ export function useProductos() {
       .catch((err) => console.error("Error al cargar categorías:", err));
   }, []);
 
-  // 2. Armamos el array simple de textos para tu UI
+  // 2. Array simple de textos para la UI
   const categorias = useMemo(() => {
     return ["Todos", ...categoriasBase.map((c) => c.descripcion || c.Descripcion)];
   }, [categoriasBase]);
 
-  // 3. Reiniciamos a la página 1 si el usuario busca algo o cambia de categoría
+  // 3. Calculamos el ID de categoría solo cuando cambia la categoría activa
+  const idCategoriaActiva = useMemo(() => {
+    if (categoriaActiva === "Todos") return null;
+    const cat = categoriasBase.find(
+      (c) => (c.descripcion || c.Descripcion) === categoriaActiva
+    );
+    return cat ? cat.id || cat.Id : null;
+  }, [categoriaActiva, categoriasBase]);
+
+  // 4. Reiniciamos a la página 1 si cambia la búsqueda o la categoría
   useEffect(() => {
     setPaginaActual(1);
   }, [busquedaDebounced, categoriaActiva]);
 
-  // 4. Fetch dinámico de productos
+  // 5. Fetch dinámico con AbortController (cancela peticiones viejas)
   useEffect(() => {
-    let activo = true;
+    const controller = new AbortController();
     setLoading(true);
 
     const url = new URL("https://localhost:7045/api/productos/paginados");
     url.searchParams.append("pagina", paginaActual);
     url.searchParams.append("limite", limite);
-    
-    if (busqueda.trim() !== "") {
-      url.searchParams.append("buscar", busqueda);
-    }
-    
-    // El traductor mágico: si eligió una categoría, buscamos su ID numérico
-    if (categoriaActiva !== "Todos") {
-      const catEncontrada = categoriasBase.find(c => (c.descripcion || c.Descripcion) === categoriaActiva);
-      if (catEncontrada) {
-        url.searchParams.append("idCategoria", catEncontrada.id || catEncontrada.Id);
-      }
+
+    if (busquedaDebounced.trim() !== "") {
+      url.searchParams.append("buscar", busquedaDebounced);
     }
 
-    fetch(url)
+    if (idCategoriaActiva) {
+      url.searchParams.append("idCategoria", idCategoriaActiva);
+    }
+
+    fetch(url, { signal: controller.signal })
       .then((res) => {
         if (!res.ok) throw new Error("Error al cargar productos");
         return res.json();
       })
       .then((data) => {
-        if (activo) {
-          setProductos(data.items);
-          setTotalPaginas(data.totalPaginas);
-          setError(null);
-        }
+        setProductos(data.items);
+        setTotalPaginas(data.totalPaginas);
+        setError(null);
       })
       .catch((err) => {
-        if (activo) setError(err.message);
+        if (err.name !== "AbortError") {
+          setError(err.message);
+        }
       })
       .finally(() => {
-        if (activo) setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       });
-     
-      if (busquedaDebounced.trim() !== "") { // <-- CAMBIO ACA
-      url.searchParams.append("buscar", busquedaDebounced); // <-- CAMBIO ACA
-    }
 
-    return () => { activo = false; };
-  }, [paginaActual, busquedaDebounced, categoriaActiva, categoriasBase]);
+    return () => controller.abort();
+  }, [paginaActual, busquedaDebounced, idCategoriaActiva]);
 
-  // 5. El ordenamiento por precio o nombre lo aplicamos sobre la página actual
+  // 6. Ordenamiento local sobre la página actual
   const productosOrdenados = useMemo(() => {
     let resultado = [...productos];
     if (orden === "precio_asc") resultado.sort((a, b) => a.precio - b.precio);
@@ -115,6 +115,6 @@ export function useProductos() {
     setOrden,
     paginaActual,
     totalPaginas,
-    setPaginaActual
+    setPaginaActual,
   };
 }
