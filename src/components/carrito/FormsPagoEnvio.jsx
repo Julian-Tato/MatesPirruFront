@@ -80,7 +80,7 @@ export default function FormsPagoEnvio({ formData, handleChange, handleLlenarDir
         <div className="pt-4 border-t border-emerald-900/40 space-y-3">
           <label className="block text-xs font-medium text-emerald-200/80">Medio de Pago</label>
           <select name="medioPago" value={formData.medioPago} onChange={handleChange} className="w-full rounded-xl border border-emerald-900/50 bg-[#0f1711] px-3 py-2 text-sm text-white focus:outline-none">
-            <option value="transferencia">Transferencia Bancaria (10% de descuento)</option>
+            <option value="transferencia">Transferencia Bancaria </option>
             <option value="mercadopago">Mercado Pago (Tarjetas / Dinero en cuenta)</option>
             <option value="efectivo">Efectivo (Solo en punto de retiro)</option>
           </select>
@@ -96,8 +96,8 @@ export default function FormsPagoEnvio({ formData, handleChange, handleLlenarDir
             <div className="p-4 rounded-xl bg-emerald-950/50 border border-emerald-800/50 space-y-3">
               <div className="text-xs text-emerald-200 space-y-1 font-medium">
                 <p>🏦 <strong>Datos para realizar la transferencia:</strong></p>
-                <p>Alias: <span className="font-mono bg-[#0f1711] px-2 py-0.5 rounded border border-emerald-800 text-emerald-300">mates.pirru.mp</span></p>
-                <p>CBU: <span className="font-mono bg-[#0f1711] px-2 py-0.5 rounded border border-emerald-800 text-emerald-300">0000003100000000000000</span></p>
+                <p>Alias: <span className="font-mono bg-[#0f1711] px-2 py-0.5 rounded border border-emerald-800 text-emerald-300">enzo.ritacco</span></p>
+                <p>CBU: <span className="font-mono bg-[#0f1711] px-2 py-0.5 rounded border border-emerald-800 text-emerald-300">0000003100068684381978</span></p>
               </div>
               <div>
                 <label className="block text-xs font-medium text-emerald-200/80 mb-1">CBU / Alias o DNI desde el que transferís</label>

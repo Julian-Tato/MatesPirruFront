@@ -49,6 +49,7 @@ export default function PedidosTab() {
       });
 
       if (!response.ok) throw new Error("Error al actualizar el estado");
+      await fetchPedidos();
 
       // Refrescamos la tabla para ver el nuevo color y estado
       fetchPedidos();

@@ -2,7 +2,7 @@ import { useProductos } from "../hooks/useProductos";
 import PageHeader from "../components/catalogo/PageHeader";
 import FilterBar from "../components/catalogo/FilterBar";
 import ProductGrid from "../components/catalogo/ProductGrid";
-import Pagination from "../components/catalogo/Paginacion"; // <-- 1. Importamos el componente
+import Pagination from "../components/catalogo/Paginacion";
 import { agregarAlCarrito } from "@/lib/utils";
 
 export default function CatalogoPage({ esAdmin = false }) {
@@ -17,24 +17,25 @@ export default function CatalogoPage({ esAdmin = false }) {
     setBusqueda,
     orden,
     setOrden,
-    // <-- 2. Extraemos los nuevos estados que vamos a agregar al hook
-    paginaActual, 
+    paginaActual,
     totalPaginas,
-    setPaginaActual
+    setPaginaActual,
   } = useProductos();
 
   const handleAgregarCarrito = (producto) => {
     agregarAlCarrito(producto);
   };
 
+  const handleLimpiarFiltros = () => {
+    setCategoriaActiva("Todos");
+    setBusqueda("");
+    setOrden("relevancia");
+  };
+
   return (
-    <div className="w-full min-h-screen bg-[#ebe6da] pb-12" style={{
-    backgroundImage: "radial-gradient(rgba(15, 23, 17, 0.08) 1px, transparent 1px)",
-    backgroundSize: "24px 24px",
-  }}>
-      {/* Podemos usar productos.length temporalmente o traer el totalItems del hook después */}
-      <PageHeader cantidad={productos.length} /> 
-      
+    <div className="w-full min-h-screen bg-[#f9f8f4] pb-12 overflow-hidden">
+      <PageHeader cantidad={productos.length} />
+
       <div className="mx-auto mt-8 max-w-7xl space-y-8 px-4 sm:px-6 lg:px-8">
         <FilterBar
           categorias={categorias}
@@ -46,32 +47,29 @@ export default function CatalogoPage({ esAdmin = false }) {
           onOrdenChange={setOrden}
         />
 
-        {loading && (
-          <p className="px-8 py-16 text-center text-sm text-stone-500">
-            Cargando productos...
-          </p>
-        )}
-
         {error && (
           <p className="px-8 py-16 text-center text-sm text-red-600">{error}</p>
         )}
 
-        {!loading && !error && (
+        {!error && (
           <>
             <ProductGrid
               productos={productos}
+              loading={loading}
               esAdmin={esAdmin}
               onAgregarCarrito={handleAgregarCarrito}
               onEditar={(p) => console.log("Editar:", p.nombre)}
               onEliminar={(p) => console.log("Eliminar:", p.nombre)}
+              onLimpiarFiltros={handleLimpiarFiltros}
             />
-            
-            {/* <-- 3. Agregamos la botonera debajo de la grilla */}
-            <Pagination 
-              paginaActual={paginaActual}
-              totalPaginas={totalPaginas}
-              onCambiarPagina={setPaginaActual}
-            />
+
+            {!loading && (
+              <Pagination
+                paginaActual={paginaActual}
+                totalPaginas={totalPaginas}
+                onCambiarPagina={setPaginaActual}
+              />
+            )}
           </>
         )}
       </div>
