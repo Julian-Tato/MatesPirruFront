@@ -50,6 +50,7 @@ export default function App() {
               <Route path="/carrito" element={<CarritoPage />} />
               <Route path="/opiniones" element={<OpinionesPage />} />
               <Route path="/admin" element={<AdminDashboard />} />
+             
             </Routes>
           </main>
 

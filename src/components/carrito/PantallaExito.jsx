@@ -17,9 +17,11 @@ export default function PantallaExito({ formData, navigate }) {
       <div className="rounded-3xl border border-emerald-900/40 bg-[#131f17]/85 p-10 shadow-xl backdrop-blur-md space-y-6">
         <CheckCircle className="h-16 w-16 text-emerald-400 mx-auto" />
         <div>
-          <h1 className="font-serif text-2xl font-bold text-white mb-2">¡Pedido registrado con éxito!</h1>
+          <h1 className="font-serif text-2xl font-bold text-white mb-2">
+            ¡Pedido registrado con éxito!
+          </h1>
           <p className="text-sm text-emerald-200/80">
-            Te enviamos un correo a <strong className="text-white">{formData.email}</strong> con el resumen.
+            Registramos tu orden a nombre de <strong className="text-white">{formData.nombre} {formData.apellido}</strong>.
           </p>
         </div>
         <div className="bg-emerald-950/40 border border-emerald-800/30 rounded-xl p-4 text-sm text-emerald-100">

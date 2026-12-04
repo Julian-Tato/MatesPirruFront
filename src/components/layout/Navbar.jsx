@@ -22,7 +22,7 @@ export default function Navbar() {
         setUsuario(parsed.usuarioLogueado || parsed.nombreApellido || parsed.email || "Cliente");
         setRolUsuario(parsed.rol);
       } catch {
-        setUsuario("Cliente");
+        setRolUsuario(null);
       }
     } else {
       setUsuario(null);
@@ -87,7 +87,7 @@ export default function Navbar() {
             </Link>
 
             {/* Navegación Desktop */}
-            <nav className="hidden gap-6 font-medium text-emerald-200/80 sm:flex">
+            <nav className="hidden gap-6 font-medium text-emerald-200/80 md:flex">
               <Link to="/" className="hover:text-emerald-400 transition-colors">Inicio</Link>
               <Link to="/catalogo" className="hover:text-emerald-400 transition-colors">Catálogo</Link>
               <Link to="/opiniones" className="hover:text-emerald-400 transition-colors">Opiniones</Link>
@@ -142,7 +142,7 @@ export default function Navbar() {
         </div>
 
         {/* Sub-barra de navegación exclusiva para móvil */}
-        <nav className="sm:hidden flex items-center justify-center gap-6 border-t border-emerald-900/40 bg-[#0b120d]/95 px-4 py-2.5 text-xs font-medium text-emerald-200/90">
+        <nav className="md:hidden flex items-center justify-center gap-6 border-t border-emerald-900/40 bg-[#0b120d]/95 px-4 py-2.5 text-xs font-medium text-emerald-200/90">
           <Link to="/" className="hover:text-emerald-400 transition-colors">Inicio</Link>
           <Link to="/catalogo" className="hover:text-emerald-400 transition-colors">Catálogo</Link>
           <Link to="/opiniones" className="hover:text-emerald-400 transition-colors">Opiniones</Link>

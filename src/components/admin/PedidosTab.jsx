@@ -89,11 +89,73 @@ export default function PedidosTab() {
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-2 duration-500">
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex items-center justify-between mb-6 md:mb-8">
         <h2 className="text-xl font-semibold text-[#143224]">Historial de Pedidos</h2>
       </div>
-      
-      <div className="bg-white rounded-2xl border border-[#e8e4db] shadow-[0_8px_30px_rgba(0,0,0,0.03)] overflow-hidden">
+
+      {/* VISTA MÓVIL: Tarjetas por pedido */}
+      <div className="md:hidden space-y-3">
+        {pedidos.length === 0 ? (
+          <div className="bg-white rounded-2xl border border-[#e8e4db] p-8 text-center text-sm text-[#6b7b71]">
+            No hay pedidos registrados aún.
+          </div>
+        ) : (
+          pedidos.map((o) => {
+            const nombreClienteFinal =
+              o.nombreCliente || o.usuario?.nombreApellido || "Cliente Invitado";
+
+            return (
+              <div
+                key={o.id}
+                className="bg-white rounded-2xl border border-[#e8e4db] p-4 shadow-[0_4px_20px_rgba(0,0,0,0.03)]"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold text-[#143224]">#{o.id}</span>
+                    <span className="text-xs text-[#6b7b71]">• {formatearFecha(o.fecha)}</span>
+                  </div>
+                  <span
+                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${getOrderStatusColor(
+                      o.estado
+                    )}`}
+                  >
+                    {getEstadoNombre(o.estado)}
+                  </span>
+                </div>
+
+                <div className="mt-3 flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-full bg-[#e3e8de] text-[#143224] flex items-center justify-center text-xs font-bold uppercase shrink-0">
+                    {nombreClienteFinal.charAt(0)}
+                  </div>
+                  <span className="text-sm font-medium text-[#2c3e35] truncate">
+                    {nombreClienteFinal}
+                  </span>
+                </div>
+
+                <div className="mt-3.5 pt-3 border-t border-[#e8e4db] flex items-center justify-between">
+                  <div>
+                    <span className="block text-[10px] uppercase tracking-wider text-[#a09e97]">
+                      Total
+                    </span>
+                    <span className="text-base font-bold text-[#143224]">
+                      ${o.total.toLocaleString("es-AR")}
+                    </span>
+                  </div>
+                  <button
+                    onClick={() => setPedidoSeleccionado(o)}
+                    className="px-4 py-2 rounded-xl bg-[#143224] text-xs font-semibold text-white shadow-sm active:bg-[#1a402e]"
+                  >
+                    Ver Detalle
+                  </button>
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* VISTA ESCRITORIO: Tabla completa */}
+      <div className="hidden md:block bg-white rounded-2xl border border-[#e8e4db] shadow-[0_8px_30px_rgba(0,0,0,0.03)] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
@@ -109,12 +171,14 @@ export default function PedidosTab() {
             <tbody className="divide-y divide-[#e8e4db]">
               {pedidos.length === 0 ? (
                 <tr>
-                  <td colSpan="6" className="px-6 py-8 text-center text-[#6b7b71]">No hay pedidos registrados aún.</td>
+                  <td colSpan="6" className="px-6 py-8 text-center text-[#6b7b71]">
+                    No hay pedidos registrados aún.
+                  </td>
                 </tr>
               ) : (
-                pedidos.map(o => {
-                  // --- EXTRACCIÓN INTELIGENTE DEL NOMBRE PARA LA TABLA ---
-                  const nombreClienteFinal = o.nombreCliente || o.usuario?.nombreApellido || "Cliente Invitado";
+                pedidos.map((o) => {
+                  const nombreClienteFinal =
+                    o.nombreCliente || o.usuario?.nombreApellido || "Cliente Invitado";
 
                   return (
                     <tr key={o.id} className="hover:bg-[#fcfaf5] transition-colors group">
@@ -130,14 +194,20 @@ export default function PedidosTab() {
                           </span>
                         </div>
                       </td>
-                      <td className="px-6 py-4 text-sm font-medium text-[#2c3e35]">${o.total.toLocaleString("es-AR")}</td>
-                      <td className="px-6 py-4" >
-                        <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${getOrderStatusColor(o.estado)}`}>
+                      <td className="px-6 py-4 text-sm font-medium text-[#2c3e35]">
+                        ${o.total.toLocaleString("es-AR")}
+                      </td>
+                      <td className="px-6 py-4">
+                        <span
+                          className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${getOrderStatusColor(
+                            o.estado
+                          )}`}
+                        >
                           {getEstadoNombre(o.estado)}
                         </span>
                       </td>
                       <td className="px-6 py-4 text-right">
-                        <button 
+                        <button
                           onClick={() => setPedidoSeleccionado(o)}
                           className="text-sm font-medium text-[#d4af37] hover:text-[#b08e26] transition-colors"
                         >
@@ -153,10 +223,9 @@ export default function PedidosTab() {
         </div>
       </div>
 
-      {/* Renderizamos el Modal pasándole el estado */}
-      <OrderDetailModal 
-        isOpen={!!pedidoSeleccionado} 
-        onClose={() => setPedidoSeleccionado(null)} 
+      <OrderDetailModal
+        isOpen={!!pedidoSeleccionado}
+        onClose={() => setPedidoSeleccionado(null)}
         pedido={pedidoSeleccionado}
         onUpdateStatus={handleUpdateStatus}
       />
